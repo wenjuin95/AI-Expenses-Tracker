@@ -19,8 +19,22 @@ export default function ReceiptScanner({ onReviewComplete, onReceiptScanned, chi
 
 	const [selectedFile, setSelectedFile] = useState<File[]>([]);
 	const [loading, setLoading] = useState(false);
+	const [isOnline, setIsOnline] = useState(() => navigator.onLine);
 	const [result, setResult] = useState<Receipt[] | null>(null);
 	const [error, setError] = useState<string | null>(null);
+
+	useEffect(() => {
+		const handleOnline = () => setIsOnline(true);
+		const handleOffline = () => setIsOnline(false);
+
+		window.addEventListener("online", handleOnline);
+		window.addEventListener("offline", handleOffline);
+
+		return () => {
+			window.removeEventListener("online", handleOnline);
+			window.removeEventListener("offline", handleOffline);
+		};
+	}, []);
 
 	useEffect(() => {
 		const savedKey = localStorage.getItem("api_key");
@@ -65,6 +79,11 @@ export default function ReceiptScanner({ onReviewComplete, onReceiptScanned, chi
 			return;
 		}
 
+		if (!navigator.onLine) {
+			setError("Receipt OCR needs an internet connection to reach Google Gemini. Your selected files are still here; reconnect and try again.");
+			return;
+		}
+
 		setLoading(true);
 		setError(null); // Reset previous error
 
@@ -86,6 +105,8 @@ export default function ReceiptScanner({ onReviewComplete, onReceiptScanned, chi
 			if (ErrorMessage.toLocaleLowerCase().includes("api key")) {
 				console.error("Invalid API key provided. Please check your API key and try again.");
 				setError("Invalid API key. Please check your API key and try again.");
+			} else if (!navigator.onLine) {
+				setError("Receipt OCR needs an internet connection to reach Google Gemini. Your selected files are still here; reconnect and try again.");
 			} else {
 				console.error("An unexpected error occurred while processing the receipt. Please try again.");
 				setError("An unexpected error occurred while processing the receipt. Please try again.");
@@ -221,7 +242,7 @@ return (
 				<div>
 					<h1 className="text-2xl font-bold text-slate-900">Upload Receipt</h1>
 					<p className="text-sm text-slate-500 mt-1">
-						Upload a receipt and review the extracted information before saving.
+						Upload a receipt and review the extracted information before saving. OCR requires an internet connection to Google Gemini.
 					</p>
 				</div>
 
@@ -242,13 +263,15 @@ return (
 				</div>
 			</div>
 
-			<div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm space-y-4">
+			<div className="space-y-4 bg-white border border-slate-200 rounded-xl p-4 sm:p-6 shadow-sm">
+				<div className="relative space-y-4">
 				<div className="border-2 border-dashed border-slate-200 rounded-lg p-6 sm:p-8 text-center hover:border-blue-500 transition-colors bg-slate-50/50 relative">
 					<input
 						type="file"
 						multiple
 						accept=".jpg,.jpeg,.png,.webp,.pdf"
 						onChange={handleFileChange}
+						disabled={!isOnline}
 						className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
 					/>
 					<div className="space-y-2 pointer-events-none">
@@ -295,7 +318,7 @@ return (
 
 				<button
 					onClick={handleUpload}
-					disabled={!selectedFile?.length || loading}
+					disabled={!selectedFile?.length || loading || !isOnline}
 					className="w-full py-3 px-4 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors shadow-sm"
 				>
 					{loading ? (
@@ -310,6 +333,14 @@ return (
 						"Process Receipt"
 					)}
 				</button>
+				{!isOnline && (
+					<div className="absolute inset-0 z-10 flex items-center justify-center rounded-xl bg-white/80 p-6 text-center backdrop-blur-sm">
+						<p className="rounded-lg border border-red-200 bg-white px-5 py-4 font-semibold text-red-600 shadow-sm" role="status">
+							No internet connection to process this receipt with Google Gemini.
+						</p>
+					</div>
+				)}
+				</div>
 
 				{children}
 			</div>

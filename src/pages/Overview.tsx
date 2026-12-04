@@ -107,11 +107,6 @@ export default function ExpenseOverview({ theme }: ExpenseOverviewProps) {
 	const handleExport = async () => {
 		if (exportLoading) return;
 
-		if (!navigator.onLine) {
-			setExportError("No internet connection detected. Please reconnect and try again.");
-			return;
-		}
-
 		setExportLoading(true);
 
 		try {

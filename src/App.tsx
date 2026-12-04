@@ -10,14 +10,12 @@ import SplitBill from './pages/SplitBill';
 import ExpenseOverview from './pages/Overview'
 import Footer from './pages/Footer';
 
-import OfflinePage from './pages/OfflinePage';
 import Popup from './components/Popup';
 import Feedback from './components/Feedback';
-import InstallPWAButton from './components/Download';
+import InstallPWAButton from './components/Install';
 
 
 function App() {
-	const [isOnline, setIsOnline] = useState(() => navigator.onLine);
 	const [activeView, setActiveView] = useState<'menu' | 'scan' | 'manual' | 'split'>('menu');
 	const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
 	const [theme, setTheme] = useState<"light" | "dark">(() => {
@@ -72,29 +70,13 @@ function App() {
 		};
 	}, [theme]);
 
-	useEffect(() => {
-		const handleOnline = () => setIsOnline(true);
-		const handleOffline = () => setIsOnline(false);
-
-		window.addEventListener("online", handleOnline);
-		window.addEventListener("offline", handleOffline);
-
-		return () => {
-			window.removeEventListener("online", handleOnline);
-			window.removeEventListener("offline", handleOffline);
-		};
-	}, []);
-
 	const toggleTheme = () => {
 		setTheme((currentTheme) => currentTheme === "light" ? "dark" : "light");
 	};
 
-	if (!isOnline) {
-		return <OfflinePage />;
-	}
-
 return (
 		<div className="max-w-4xl mx-auto space-y-8 p-4 md:p-6">
+
 			<div className="flex items-center mx-2 lg:justify-center">
 
 				{/* notice popup */}

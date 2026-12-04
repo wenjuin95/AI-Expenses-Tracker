@@ -3,16 +3,17 @@ import { faWifi } from "@fortawesome/free-solid-svg-icons";
 
 export default function OfflinePage() {
 	return (
-		<main className="flex min-h-screen items-center justify-center px-6 text-center">
-			<div className="max-w-md">
-				<div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-blue-100 text-blue-600">
-					<FontAwesomeIcon icon={faWifi} className="text-3xl" />
-				</div>
-				<h1 className="text-3xl font-extrabold text-slate-900">You&apos;re offline</h1>
-				<p className="mt-3 text-slate-500">
-					Please reconnect to the internet to use Expense Tracker.
+		<div
+			role="status"
+			className="mb-6 flex items-start gap-3 rounded-xl border border-amber-300 bg-amber-50 p-4 text-amber-900"
+		>
+			<FontAwesomeIcon icon={faWifi} className="mt-1" aria-hidden="true" />
+			<div>
+				<p className="font-semibold">You&apos;re offline</p>
+				<p className="mt-1 text-sm">
+					Saved expenses, manual entry, and bill splitting are available. Receipt OCR needs an internet connection to reach Google Gemini.
 				</p>
 			</div>
-		</main>
+		</div>
 	);
 }

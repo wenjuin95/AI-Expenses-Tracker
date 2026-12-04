@@ -104,10 +104,6 @@ export default function ManualEntry() {
 			setSaving(true);
 			setError(null);
 
-			if (navigator.onLine === false) {
-				throw new Error("You are currently offline. Please check your internet connection and try again.");
-			}
-
 			await saveExpense(expenseToSave);
 
 			setSaving(false);

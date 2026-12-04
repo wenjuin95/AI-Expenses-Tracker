@@ -109,7 +109,7 @@ npm run dev
 
 ## Installing the PWA
 
-Expense Tracker includes a web app manifest and can be installed from a supported browser. Installation does not use a service worker, so the app still needs an internet connection to load and use its online features.
+Expense Tracker includes a web app manifest and service worker, and can be installed from a supported browser. After the app has loaded online once, the service worker caches the app shell and same-origin assets so saved expenses, manual entry, and bill splitting can be used offline. Receipt OCR requires an internet connection to reach Google Gemini.
 
 ### iOS and iPadOS
 1. Open the app in Safari.
