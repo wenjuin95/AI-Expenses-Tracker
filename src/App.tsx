@@ -24,7 +24,7 @@ function App() {
 		return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
 	});
 	const [isOpen, setIsOpen] = useState<boolean>(() => {
-		const dontShowAgain = localStorage.getItem("dashboard-update-popup-v3");
+		const dontShowAgain = localStorage.getItem("dashboard-update-popup-v4");
 		return dontShowAgain !== "true"; // Show the popup if not set to "true"
 	});
 
@@ -83,11 +83,11 @@ return (
 				<Popup
 					open={isOpen}
 					type="info"
-					title="New Features Available!"
-					message="We've added new features to enhance your experience. Check out the 'Split Bill' feature and improved receipt scanning!"
+					title="New Update Available!"
+					message="Now you can use the app offline but scanning receipts requires an internet connection."
 					onOk={() => setIsOpen(false)}
 					showDontShowAgain={true}
-					storageKey="dashboard-update-popup-v3"
+					storageKey="dashboard-update-popup-v4"
 				/>
 
 				{/* feedback form*/}
