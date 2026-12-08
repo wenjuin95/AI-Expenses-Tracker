@@ -9,7 +9,13 @@ import usePersistentState from "../hooks/usePersistentState";
 
 import type { Receipt, ReceiptItem } from "../types/expenses";
 
-export default function ManualEntry({ onBackToOptions }: { onBackToOptions?: () => void }) {
+export default function ManualEntry({
+	onBackToOptions,
+	onSaveComplete,
+}: {
+	onBackToOptions?: () => void;
+	onSaveComplete?: () => void;
+}) {
 	const draftStorageKey = "expense-tracker-manual-entry-draft";
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -136,7 +142,7 @@ export default function ManualEntry({ onBackToOptions }: { onBackToOptions?: () 
 				message="Your expense has been saved successfully."
 				onOk={() => {
 					localStorage.removeItem(draftStorageKey);
-					window.location.reload();
+					onSaveComplete?.();
 				}}
 			/>
 

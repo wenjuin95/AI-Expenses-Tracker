@@ -206,7 +206,10 @@ return (
 
 				{activeView === 'manual' && (
 					<div className="app-view-enter">
-						<ManualEntry onBackToOptions={() => setActiveView('entry')} />
+						<ManualEntry
+							onBackToOptions={() => setActiveView('entry')}
+							onSaveComplete={() => setActiveView('overview')}
+						/>
 					</div>
 				)}
 
