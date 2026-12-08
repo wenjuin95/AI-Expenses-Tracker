@@ -1,16 +1,19 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { faCircleCheck, faCircleExclamation, faPaperPlane } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import type { FeedbackProps } from "../types/expenses";
-import usePersistentState from "../hooks/usePersistentState";
 
 export default function Feedback({ isOpen, onClose }: FeedbackProps) {
-	const [formData, setFormData] = usePersistentState("expense-tracker-feedback-draft", {
+	const [formData, setFormData] = useState({
 		name: "",
 		email: "",
 		message: ""
 	})
+
+	useEffect(() => {
+		localStorage.removeItem("expense-tracker-feedback-draft");
+	}, []);
 	const [isLoading, setIsLoading] = useState(false);
 	const [submitStatus, setSubmitStatus] = useState<{
 		type: "success" | "error" | null;

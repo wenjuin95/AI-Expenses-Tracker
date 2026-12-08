@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from "react";
 import { getSavedExpenses } from "../api/expenseApi";
 import ReceiptScanner from "./ReceiptScanner";
 import BackToOptions from "../components/BackToOptions";
-import usePersistentState from "../hooks/usePersistentState";
 
 import type {
 	Receipt,
@@ -17,15 +16,21 @@ const toSplitItems = (items: ReceiptItem[]): SplitItem[] =>
 
 export default function SplitBill({ receiptId, onBackToOptions }: { receiptId?: string; onBackToOptions: () => void }) {
 	const [expenses, setExpenses] = useState<Receipt[]>([]);
-	const [receipt, setReceipt] = usePersistentState<Receipt | null>("expense-tracker-split-receipt", null);
-	const [remainingItems, setRemainingItems] = usePersistentState<SplitItem[]>("expense-tracker-split-items", []);
-	const [splits, setSplits] = usePersistentState<SplitRecord[]>("expense-tracker-split-records", []);
-	const [mySelections, setMySelections] = usePersistentState<Record<string, number>>("expense-tracker-split-selections", {});
-	const [step, setStep] = usePersistentState<SplitStep>("expense-tracker-split-step", "choose");
+	const [receipt, setReceipt] = useState<Receipt | null>(null);
+	const [remainingItems, setRemainingItems] = useState<SplitItem[]>([]);
+	const [splits, setSplits] = useState<SplitRecord[]>([]);
+	const [mySelections, setMySelections] = useState<Record<string, number>>({});
+	const [step, setStep] = useState<SplitStep>("choose");
 	const [loading, setLoading] = useState(true);
 	const [storageError, setStorageError] = useState<string | null>(null);
 
 	useEffect(() => {
+		localStorage.removeItem("expense-tracker-split-receipt");
+		localStorage.removeItem("expense-tracker-split-items");
+		localStorage.removeItem("expense-tracker-split-records");
+		localStorage.removeItem("expense-tracker-split-selections");
+		localStorage.removeItem("expense-tracker-split-step");
+
 		const fetchReceipts = async () => {
 			const savedExpenses = await getSavedExpenses();
 			setExpenses(savedExpenses);

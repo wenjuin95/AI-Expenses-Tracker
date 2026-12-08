@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 
@@ -27,7 +27,7 @@ export default function ReviewReceipt({
 	const [showSavePopup, setShowSavePopup] = useState(false);
 
 	// Initialize draft state with the data extracted by Gemini
-	const [draft, setDraft] = usePersistentState<Receipt>(`${reviewStorageKey}-draft`, {
+	const [draft, setDraft] = useState<Receipt>({
 		merchant_name: result.merchant_name || "",
 		date: result.date || "",
 		currency: result.currency || "",
@@ -40,6 +40,10 @@ export default function ReviewReceipt({
 		category: result.category,
 		items: result.items?.length > 0 ? [...result.items] : [],
 	});
+
+	useEffect(() => {
+		localStorage.removeItem(`${reviewStorageKey}-draft`);
+	}, [reviewStorageKey]);
 
 	const handleDiscard = () => {
 		setDiscarded(true);

@@ -13,12 +13,10 @@ import Footer from './pages/Footer';
 import Popup from './components/Popup';
 import Feedback from './components/Feedback';
 import InstallPWAButton from './components/Install';
-import usePersistentState from './hooks/usePersistentState';
 
 
 function App() {
-	const [activeView, setActiveView] = usePersistentState<'overview' | 'entry' | 'scan' | 'manual' | 'split' | 'feedback'>(
-		"expense-tracker-active-view",
+	const [activeView, setActiveView] = useState<'overview' | 'entry' | 'scan' | 'manual' | 'split' | 'feedback'>(
 		"overview",
 	);
 	const [theme, setTheme] = useState<"light" | "dark">(() => {
@@ -151,7 +149,7 @@ return (
 					<div className="app-view-enter mx-auto max-w-xl rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
 						<h2 className="text-xl font-bold text-slate-900">Choose a method</h2>
 						<p className="mt-1 text-sm text-slate-500">How would you like to add this expense?</p>
-						<div className="mt-5 grid gap-3 sm:grid-cols-2">
+						<div className="mt-5 grid gap-3">
 							<button
 								type="button"
 								onClick={() => setActiveView('scan')}

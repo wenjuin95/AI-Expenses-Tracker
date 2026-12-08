@@ -5,7 +5,6 @@ import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import { saveExpense } from "../api/expenseApi";
 import BackToOptions from "../components/BackToOptions";
 import Popup from "../components/Popup";
-import usePersistentState from "../hooks/usePersistentState";
 
 import type { Receipt, ReceiptItem } from "../types/expenses";
 
@@ -23,7 +22,7 @@ export default function ManualEntry({
 	const [saveSuccess, setSaveSuccess] = useState(false);
 
 	// Start with a blank default state
-	const [draft, setDraft] = usePersistentState<Receipt>(draftStorageKey, {
+	const [draft, setDraft] = useState<Receipt>({
 		merchant_name: "",
 		date: new Date().toISOString().split('T')[0], // Defaults to today
 		currency: "",
@@ -39,6 +38,10 @@ export default function ManualEntry({
 
 	const calculatedSubtotal = draft.items.reduce((sum, item) => sum +  item.price, 0);
 	const calculatedTotal = calculatedSubtotal + (draft.tax || 0) - (draft.discount || 0);
+
+	useEffect(() => {
+		localStorage.removeItem(draftStorageKey);
+	}, [draftStorageKey]);
 
 	useEffect(() => {
 		console.log("Manual entry items:", draft.items);

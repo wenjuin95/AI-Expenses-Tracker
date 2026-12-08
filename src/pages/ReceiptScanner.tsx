@@ -109,8 +109,8 @@ export default function ReceiptScanner({ onReviewComplete, onBackToOptions, onRe
 			} else if (!navigator.onLine) {
 				setError("Receipt OCR needs an internet connection to reach Google Gemini. Your selected files are still here; reconnect and try again.");
 			} else {
-				console.error("An unexpected error occurred while processing the receipt. Please try again.");
-				setError("An unexpected error occurred while processing the receipt. Please try again.");
+				console.error("An unexpected error occurred while processing the receipt. Please try again later.");
+				setError("An unexpected error occurred while processing the receipt. Please try again later.");
 			}
 		} finally {
 			setLoading(false);
