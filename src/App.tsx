@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCamera, faKeyboard, faMoon, faSun, faCommentDots, faUsersBetweenLines, faChartPie, faPlus } from "@fortawesome/free-solid-svg-icons";
+import { faCamera, faKeyboard, faMoon, faSun, faCommentDots, faChartPie, faPlus } from "@fortawesome/free-solid-svg-icons";
 import logo from './assets/expense-tracker-logo.png'
 import './App.css'
 
@@ -13,11 +13,14 @@ import Footer from './pages/Footer';
 import Popup from './components/Popup';
 import Feedback from './components/Feedback';
 import InstallPWAButton from './components/Install';
+import usePersistentState from './hooks/usePersistentState';
 
 
 function App() {
-	const [activeView, setActiveView] = useState<'overview' | 'entry' | 'scan' | 'manual' | 'split'>('overview');
-	const [isFeedbackOpen, setIsFeedbackOpen] = useState(false);
+	const [activeView, setActiveView] = usePersistentState<'overview' | 'entry' | 'scan' | 'manual' | 'split' | 'feedback'>(
+		"expense-tracker-active-view",
+		"overview",
+	);
 	const [theme, setTheme] = useState<"light" | "dark">(() => {
 		const savedTheme = localStorage.getItem("expense-tracker-theme");
 		if (savedTheme === "light" || savedTheme === "dark") return savedTheme;
@@ -89,25 +92,6 @@ return (
 					storageKey="dashboard-update-popup-v5"
 				/>
 
-				{/* feedback form*/}
-				<div>
-					<button
-						type="button"
-						onClick={() => setIsFeedbackOpen(true)}
-						aria-label="Open feedback form"
-						title="Send feedback"
-						className="fixed bottom-20 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition hover:bg-blue-700 hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-300 border border-strong"
-						hidden={isFeedbackOpen}
-					>
-						<FontAwesomeIcon icon={faCommentDots} className="text-xl" />
-					</button>
-
-					<Feedback
-						isOpen={isFeedbackOpen}
-						onClose={() => setIsFeedbackOpen(false)}
-					/>
-				</div>
-
 				<div className="mx-2 lg:mx-auto grid w-fit grid-cols-[auto_auto] items-center">
 
 					{/* Tittle and Theme Switcher Section */}
@@ -150,11 +134,12 @@ return (
 				</div>
 			</div>
 
+			{/* install PWA button */}
 			<div className="flex justify-center">
 				<InstallPWAButton />
 			</div>
 
-
+			{/* main content section */}
 			<main className="min-h-[40vh]">
 				{activeView === 'overview' && (
 					<div className="app-view-enter">
@@ -193,6 +178,19 @@ return (
 									<span className="block text-xs text-slate-500">Enter expense details yourself</span>
 								</span>
 							</button>
+							<button
+								type="button"
+								onClick={() => setActiveView('split')}
+								className="flex items-center gap-3 rounded-xl border border-slate-200 p-4 text-left transition-colors hover:border-blue-500 hover:bg-blue-50"
+							>
+								<span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+									<FontAwesomeIcon icon={faKeyboard} />
+								</span>
+								<span>
+									<span className="block font-semibold text-slate-900">Split bill</span>
+									<span className="block text-xs text-slate-500">Split an expense with others</span>
+								</span>
+							</button>
 						</div>
 					</div>
 				)}
@@ -214,11 +212,21 @@ return (
 
 				{activeView === 'split' && (
 					<div className="app-view-enter">
-						<SplitBill />
+						<SplitBill onBackToOptions={() => setActiveView('entry')} />
+					</div>
+				)}
+
+				{activeView === 'feedback' && (
+					<div className="app-view-enter">
+						<Feedback
+							isOpen={true}
+							onClose={() => setActiveView('overview')}
+						/>
 					</div>
 				)}
 			</main>
 
+			{/* navigation bar section */}
 			<nav aria-label="Main navigation" className="app-bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur-md">
 				<div className="mx-auto flex h-16 max-w-4xl items-center justify-around px-4">
 					<button
@@ -234,23 +242,23 @@ return (
 					<button
 						type="button"
 						onClick={() => setActiveView('entry')}
-						aria-current={activeView === 'entry' || activeView === 'scan' || activeView === 'manual' ? 'page' : undefined}
-						className={`app-nav-enter ${activeView === 'entry' || activeView === 'scan' || activeView === 'manual' ? 'app-nav-enter-active' : ''}`}
+						aria-current={activeView === 'entry' || activeView === 'scan' || activeView === 'manual' || activeView === 'split' ? 'page' : undefined}
+						className={`app-nav-enter ${activeView === 'entry' || activeView === 'scan' || activeView === 'manual' || activeView === 'split' ? 'app-nav-enter-active' : ''}`}
 					>
 						<span className="flex h-11 w-11 items-center justify-center rounded-full bg-blue-600 text-white shadow-md transition-transform hover:scale-105">
 							<FontAwesomeIcon icon={faPlus} className="text-xl" />
 						</span>
-						<span>Enter</span>
+						<span>Select</span>
 					</button>
 
 					<button
 						type="button"
-						onClick={() => setActiveView('split')}
-						aria-current={activeView === 'split' ? 'page' : undefined}
-						className={`app-nav-destination ${activeView === 'split' ? 'app-nav-active' : ''}`}
+						onClick={() => setActiveView('feedback')}
+						aria-current={activeView === 'feedback' ? 'page' : undefined}
+						className={`app-nav-destination ${activeView === 'feedback' ? 'app-nav-active' : ''}`}
 					>
-						<FontAwesomeIcon icon={faUsersBetweenLines} className="text-lg" />
-						<span>Split</span>
+						<FontAwesomeIcon icon={faCommentDots} className="text-lg" />
+						<span>Feedback</span>
 					</button>
 				</div>
 				<div className="app-nav-safe-area" />

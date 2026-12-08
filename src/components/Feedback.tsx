@@ -3,9 +3,10 @@ import { faCircleCheck, faCircleExclamation, faPaperPlane, faXmark } from "@fort
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import type { FeedbackProps } from "../types/expenses";
+import usePersistentState from "../hooks/usePersistentState";
 
 export default function Feedback({ isOpen, onClose }: FeedbackProps) {
-	const [formData, setFormData] = useState({
+	const [formData, setFormData] = usePersistentState("expense-tracker-feedback-draft", {
 		name: "",
 		email: "",
 		message: ""
@@ -50,7 +51,7 @@ export default function Feedback({ isOpen, onClose }: FeedbackProps) {
 
 	return (
 		<div
-			className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+			className="flex items-center justify-center p-4"
 			role="presentation"
 			onMouseDown={(event) => {
 				if (event.target === event.currentTarget) onClose();
@@ -63,18 +64,9 @@ export default function Feedback({ isOpen, onClose }: FeedbackProps) {
 				aria-labelledby="feedback-title"
 			>
 				<div className="mb-5 flex items-center justify-between">
-					<div />
 					<h2 className="text-xl font-bold text-slate-900">
 						Feedback
 					</h2>
-					<button
-						type="button"
-						onClick={onClose}
-						aria-label="Close feedback form"
-						className="text-slate-400 transition hover:text-slate-700"
-					>
-						<FontAwesomeIcon icon={faXmark} />
-					</button>
 				</div>
 
 				<form onSubmit={handleSubmit} className="space-y-4">

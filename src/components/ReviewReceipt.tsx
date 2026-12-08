@@ -3,8 +3,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 
 import { saveExpense } from "../api/expenseApi";
-import PreventRefresh from "./PreventRefresh";
 import Popup from "./Popup";
+import usePersistentState from "../hooks/usePersistentState";
 
 import type {
 	Receipt,
@@ -18,15 +18,16 @@ export default function ReviewReceipt({
 	total,
 	onComplete,
 }: ReviewReceiptProps) {
-	const [saved, setSaved] = useState(false);
-	const [discarded, setDiscarded] = useState(false);
+	const reviewStorageKey = `expense-tracker-review-${result.id ?? index}`;
+	const [saved, setSaved] = usePersistentState(`${reviewStorageKey}-saved`, false);
+	const [discarded, setDiscarded] = usePersistentState(`${reviewStorageKey}-discarded`, false);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [showDiscardPopup, setShowDiscardPopup] = useState(false);
 	const [showSavePopup, setShowSavePopup] = useState(false);
 
 	// Initialize draft state with the data extracted by Gemini
-	const [draft, setDraft] = useState<Receipt>(() => ({
+	const [draft, setDraft] = usePersistentState<Receipt>(`${reviewStorageKey}-draft`, {
 		merchant_name: result.merchant_name || "",
 		date: result.date || "",
 		currency: result.currency || "",
@@ -38,7 +39,7 @@ export default function ReviewReceipt({
 		payment_method: result.payment_method || "",
 		category: result.category,
 		items: result.items?.length > 0 ? [...result.items] : [],
-	}));
+	});
 
 	const handleDiscard = () => {
 		setDiscarded(true);
@@ -127,8 +128,6 @@ export default function ReviewReceipt({
 
 	return (
 		<div className="w-full space-y-6">
-			<PreventRefresh enabled />
-
 			<Popup
 				open={showDiscardPopup}
 				type="cancel"

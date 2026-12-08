@@ -5,17 +5,19 @@ import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 import { saveExpense } from "../api/expenseApi";
 import BackToOptions from "../components/BackToOptions";
 import Popup from "../components/Popup";
+import usePersistentState from "../hooks/usePersistentState";
 
 import type { Receipt, ReceiptItem } from "../types/expenses";
 
 export default function ManualEntry({ onBackToOptions }: { onBackToOptions?: () => void }) {
+	const draftStorageKey = "expense-tracker-manual-entry-draft";
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [showSavePopup, setShowSavePopup] = useState(false);
 	const [saveSuccess, setSaveSuccess] = useState(false);
 
 	// Start with a blank default state
-	const [draft, setDraft] = useState<Receipt>({
+	const [draft, setDraft] = usePersistentState<Receipt>(draftStorageKey, {
 		merchant_name: "",
 		date: new Date().toISOString().split('T')[0], // Defaults to today
 		currency: "",
@@ -132,7 +134,10 @@ export default function ManualEntry({ onBackToOptions }: { onBackToOptions?: () 
 				type="success"
 				title="Saved Successfully"
 				message="Your expense has been saved successfully."
-				onOk={() => window.location.reload()}
+				onOk={() => {
+					localStorage.removeItem(draftStorageKey);
+					window.location.reload();
+				}}
 			/>
 
 			<Popup

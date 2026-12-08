@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 
 import { getSavedExpenses } from "../api/expenseApi";
 import ReceiptScanner from "./ReceiptScanner";
+import BackToOptions from "../components/BackToOptions";
+import usePersistentState from "../hooks/usePersistentState";
 
 import type {
 	Receipt,
@@ -13,13 +15,13 @@ import type {
 const toSplitItems = (items: ReceiptItem[]): SplitItem[] =>
 	items.map((item, index) => ({ ...item, lineId: `line-${index}` }));
 
-export default function SplitBill({ receiptId }: { receiptId?: string }) {
+export default function SplitBill({ receiptId, onBackToOptions }: { receiptId?: string; onBackToOptions: () => void }) {
 	const [expenses, setExpenses] = useState<Receipt[]>([]);
-	const [receipt, setReceipt] = useState<Receipt | null>(null);
-	const [remainingItems, setRemainingItems] = useState<SplitItem[]>([]);
-	const [splits, setSplits] = useState<SplitRecord[]>([]);
-	const [mySelections, setMySelections] = useState<Record<string, number>>({});
-	const [step, setStep] = useState<SplitStep>("choose");
+	const [receipt, setReceipt] = usePersistentState<Receipt | null>("expense-tracker-split-receipt", null);
+	const [remainingItems, setRemainingItems] = usePersistentState<SplitItem[]>("expense-tracker-split-items", []);
+	const [splits, setSplits] = usePersistentState<SplitRecord[]>("expense-tracker-split-records", []);
+	const [mySelections, setMySelections] = usePersistentState<Record<string, number>>("expense-tracker-split-selections", {});
+	const [step, setStep] = usePersistentState<SplitStep>("expense-tracker-split-step", "choose");
 	const [loading, setLoading] = useState(true);
 	const [storageError, setStorageError] = useState<string | null>(null);
 
@@ -43,11 +45,13 @@ export default function SplitBill({ receiptId }: { receiptId?: string }) {
 	}, [expenses, receiptId]);
 
 	useEffect(() => {
-		const selections: Record<string, number> = {};
-		remainingItems.forEach((item) => {
-			selections[item.lineId] = 0;
+		setMySelections((previous) => {
+			const selections: Record<string, number> = {};
+			remainingItems.forEach((item) => {
+				selections[item.lineId] = previous[item.lineId] ?? 0;
+			});
+			return selections;
 		});
-		setMySelections(selections);
 	}, [remainingItems]);
 
 	const selectReceipt = (selectedReceipt: Receipt) => {
@@ -168,49 +172,61 @@ export default function SplitBill({ receiptId }: { receiptId?: string }) {
 		setStorageError(null);
 	};
 
-	if (loading) return <div className="p-4 text-center">Loading receipts...</div>;
+	if (loading) {
+		return (
+			<div>
+				<div className="p-4 text-center">Loading receipts...</div>
+				<BackToOptions onBack={onBackToOptions} className="mb-4" />
+			</div>
+		);
+	}
 
 	if (step === "choose") {
 		return (
-			<div className="mx-auto max-w-md rounded-xl border bg-white p-6 text-center shadow-sm">
-				<h2 className="text-2xl font-bold text-slate-900">Split a bill</h2>
-				<p className="mt-2 text-sm text-slate-500">Choose how you want to provide the receipt.</p>
-				<div className="mt-6 grid gap-3">
-					<button type="button" onClick={() => setStep("saved")} className="rounded-lg bg-blue-600 px-4 py-4 font-medium text-white hover:bg-blue-700">
-						Choose saved receipt
-					</button>
-					<button type="button" onClick={() => setStep("scan")} className="rounded-lg bg-blue-600 px-4 py-4 font-medium text-white hover:bg-blue-700">
-						Scan receipt
-					</button>
+			<div className="flex flex-col items-center justify-center space-y-6">
+				<div className="mx-auto max-w-md rounded-xl border bg-white p-6 text-center shadow-sm">
+					<h2 className="text-2xl font-bold text-slate-900">Split a bill</h2>
+					<p className="mt-2 text-sm text-slate-500">Choose how you want to provide the receipt.</p>
+					<div className="mt-6 grid gap-3">
+						<button type="button" onClick={() => setStep("saved")} className="rounded-lg bg-blue-600 px-4 py-4 font-medium text-white hover:bg-blue-700">
+							Choose saved receipt
+						</button>
+						<button type="button" onClick={() => setStep("scan")} className="rounded-lg bg-blue-600 px-4 py-4 font-medium text-white hover:bg-blue-700">
+							Scan receipt
+						</button>
+					</div>
 				</div>
+				<BackToOptions onBack={onBackToOptions} className="items-center" />
 			</div>
 		);
 	}
 
 	if (step === "saved") {
 		return (
-			<div className="mx-auto max-w-md rounded-xl border bg-white p-6 shadow-sm">
-				<h2 className="text-xl font-bold text-slate-900">Choose a saved receipt</h2>
-				{expenses.length === 0 ? (
-					<p className="mt-4 text-center text-sm text-slate-500">No saved receipts found.</p>
-				) : (
-					<select
-						defaultValue=""
-						onChange={(event) => {
-							const selectedReceipt = expenses.find((expense) => expense.id === event.target.value);
-							if (selectedReceipt) selectReceipt(selectedReceipt);
-						}}
-						className="mt-4 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700"
-					>
-						<option value="" disabled>Select a receipt</option>
-						{expenses.map((expense) => (
-							<option key={expense.id} value={expense.id}>{expense.merchant_name} ( {expense.date || "No date"} )</option>
-						))}
-					</select>
-				)}
-				<button type="button" onClick={() => setStep("choose")} className="mt-6 w-full rounded-lg bg-slate-200 py-2 font-medium text-slate-800">
-					Back
-				</button>
+			<div>
+				<div className="mx-auto max-w-md rounded-xl border bg-white p-6 shadow-sm">
+					<h2 className="text-xl font-bold text-slate-900">Choose a saved receipt</h2>
+					{expenses.length === 0 ? (
+						<p className="mt-4 text-center text-sm text-slate-500">No saved receipts found.</p>
+					) : (
+						<select
+							defaultValue=""
+							onChange={(event) => {
+								const selectedReceipt = expenses.find((expense) => expense.id === event.target.value);
+								if (selectedReceipt) selectReceipt(selectedReceipt);
+							}}
+							className="mt-4 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-slate-700"
+							>
+							<option value="" disabled>Select a receipt</option>
+							{expenses.map((expense) => (
+								<option key={expense.id} value={expense.id}>{expense.merchant_name} ( {expense.date || "No date"} )</option>
+							))}
+						</select>
+					)}
+					<button type="button" onClick={() => setStep("choose")} className="mt-6 w-full rounded-lg bg-slate-200 py-2 font-medium text-slate-800">
+						Back
+					</button>
+				</div>
 			</div>
 		);
 	}
