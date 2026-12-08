@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { faCircleCheck, faCircleExclamation, faPaperPlane, faXmark } from "@fortawesome/free-solid-svg-icons";
+import { faCircleCheck, faCircleExclamation, faPaperPlane } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import type { FeedbackProps } from "../types/expenses";
