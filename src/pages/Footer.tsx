@@ -1,10 +1,10 @@
 export default function Footer() {
 	return (
-		<footer className="w-full px-4 py-1 text-theme-muted">
-            <div className="flex flex-col sm:flex-row justify-between items-center gap-y-4">
+		<footer className="w-full px-0 text-theme-muted">
+            <div className="flex justify-start">
 
                 {/* Clean, tracking-wide copyright text */}
-                <div className="text-xs tracking-wide text-center sm:text-left">
+                <div className="text-left text-[6px] lg:text-xs tracking-wide">
                     &copy; {new Date().getFullYear()}{" "}
                     <span className="font-semibold">LOW WEN JUIN</span>.
                     All rights reserved.

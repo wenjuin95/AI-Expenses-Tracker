@@ -5,6 +5,7 @@ import { Type } from '@google/genai';
  */
 export interface ReceiptScannerProps {
 	onReviewComplete: () => void;
+	onBackToOptions?: () => void;
 	onReceiptScanned?: (receipt: Receipt) => void;
 	children?: React.ReactNode;
 }

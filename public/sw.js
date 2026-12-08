@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "ai-expenses-tracker-";
-const CACHE_NAME = `${CACHE_PREFIX}v7`;
+const CACHE_NAME = `${CACHE_PREFIX}v8`;
 
 const BASE_URL = self.registration.scope;
 

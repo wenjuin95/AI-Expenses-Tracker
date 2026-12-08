@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faTrash, faKey, faChevronRight } from "@fortawesome/free-solid-svg-icons";
 
 import { parseReceipts } from "../api/expenseApi";
+import BackToOptions from "../components/BackToOptions";
 import PreventRefresh from "../components/PreventRefresh";
 import Popup from "../components/Popup";
 import BatchReviewPage from "./BatchReviewPage";
@@ -10,7 +11,7 @@ import BatchReviewPage from "./BatchReviewPage";
 import { getErrorMessage } from "../types/errors";
 import type { Receipt, ReceiptScannerProps } from "../types/expenses";
 
-export default function ReceiptScanner({ onReviewComplete, onReceiptScanned, children }: ReceiptScannerProps) {
+export default function ReceiptScanner({ onReviewComplete, onBackToOptions, onReceiptScanned, children }: ReceiptScannerProps) {
 	const [apiKey, setApiKey] = useState("");
 	const [isApiKeySaved, setIsApiKeySaved] = useState(false);
 	const [showDeleteApiKeyPopup, setShowDeleteApiKeyPopup] = useState(false);
@@ -118,12 +119,15 @@ export default function ReceiptScanner({ onReviewComplete, onReceiptScanned, chi
 
 	if (result && result.length > 0) {
 		return (
-			<BatchReviewPage
-				results={result}
-				setResults={setResult}
-				setFiles={setSelectedFile}
-				onReviewComplete={onReviewComplete}
-			/>
+			<div className="space-y-4">
+				<BackToOptions onBack={onBackToOptions} />
+				<BatchReviewPage
+					results={result}
+					setResults={setResult}
+					setFiles={setSelectedFile}
+					onReviewComplete={onReviewComplete}
+				/>
+			</div>
 		)
 	}
 
@@ -148,6 +152,8 @@ export default function ReceiptScanner({ onReviewComplete, onReceiptScanned, chi
 						window.location.reload();
 					}}
 				/>
+
+				<BackToOptions onBack={onBackToOptions} />
 
 				<div className="bg-white border border-slate-200 rounded-xl p-8 shadow-sm max-w-md mx-auto mt-6">
 					<div className="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-4 text-xl">
@@ -242,7 +248,7 @@ return (
 				<div>
 					<h1 className="text-2xl font-bold text-slate-900">Upload Receipt</h1>
 					<p className="text-sm text-slate-500 mt-1">
-						Upload a receipt and review the extracted information before saving. OCR requires an internet connection to Google Gemini.
+						Upload a receipt and review the extracted information before saving.
 					</p>
 				</div>
 
@@ -341,6 +347,8 @@ return (
 					</div>
 				)}
 				</div>
+
+				<BackToOptions onBack={onBackToOptions} />
 
 				{children}
 			</div>

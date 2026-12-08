@@ -3,11 +3,12 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 
 import { saveExpense } from "../api/expenseApi";
+import BackToOptions from "../components/BackToOptions";
 import Popup from "../components/Popup";
 
 import type { Receipt, ReceiptItem } from "../types/expenses";
 
-export default function ManualEntry() {
+export default function ManualEntry({ onBackToOptions }: { onBackToOptions?: () => void }) {
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [showSavePopup, setShowSavePopup] = useState(false);
@@ -377,7 +378,8 @@ export default function ManualEntry() {
 					</section>
 
 					{/* Actions */}
-					<div className="flex justify-end pt-4 border-t border-slate-200">
+					<div className="flex items-center justify-between pt-4 border-t border-slate-200">
+						<BackToOptions onBack={onBackToOptions} />
 						<button
 							type="submit"
 							disabled={saving}
