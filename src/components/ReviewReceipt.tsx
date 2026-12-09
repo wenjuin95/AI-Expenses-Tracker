@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
+
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faChevronDown } from "@fortawesome/free-solid-svg-icons";
 
 import { saveExpense } from "../api/expenseApi";
 import Popup from "./Popup";
-import usePersistentState from "../hooks/usePersistentState";
 
 import type {
 	Receipt,
@@ -18,9 +18,8 @@ export default function ReviewReceipt({
 	total,
 	onComplete,
 }: ReviewReceiptProps) {
-	const reviewStorageKey = `expense-tracker-review-${result.id ?? index}`;
-	const [saved, setSaved] = usePersistentState(`${reviewStorageKey}-saved`, false);
-	const [discarded, setDiscarded] = usePersistentState(`${reviewStorageKey}-discarded`, false);
+	const [saved, setSaved] = useState(false);
+	const [discarded, setDiscarded] = useState(false);
 	const [saving, setSaving] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const [showDiscardPopup, setShowDiscardPopup] = useState(false);
@@ -40,10 +39,6 @@ export default function ReviewReceipt({
 		category: result.category,
 		items: result.items?.length > 0 ? [...result.items] : [],
 	});
-
-	useEffect(() => {
-		localStorage.removeItem(`${reviewStorageKey}-draft`);
-	}, [reviewStorageKey]);
 
 	const handleDiscard = () => {
 		setDiscarded(true);
